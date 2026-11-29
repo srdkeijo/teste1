@@ -308,3 +308,36 @@ tr.tt td:first-child { font-family: inherit; }
   .pdate { display: block; margin-top: 8px; font-size: 12px; color: #444; }
   .hero .tot { color: #111; }
 }
+
+/* ---- botão/pílula ativa ---- */
+.pill.on { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 16%, var(--s1)); color: var(--act); }
+.btn.b3d { border-color: var(--ac); color: var(--act); }
+.hero .btn.b3d { margin-top: 10px; background: color-mix(in srgb, var(--ac) 18%, transparent); }
+/* ---- modal 3D ---- */
+.cvb.v3b { max-width: 980px; }
+.v3 { position: relative; margin-top: 12px; height: min(62vh, 560px); min-height: 320px; border-radius: 14px; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #2a2140, #0d0a14); border: 1px solid var(--bd); }
+.v3c { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.v3c:active { cursor: grabbing; }
+.v3load { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; color: #cfc8dc; font-size: 14px; }
+.v3l { position: absolute; transform: translate(-50%, -120%); pointer-events: none; background: rgba(12,9,18,.92); color: #f4f1f8; border: 1px solid var(--ac); border-radius: 8px; padding: 5px 9px; font-size: 12px; max-width: 220px; }
+.v3chips { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.v3chips button { all: unset; cursor: pointer; box-sizing: border-box; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(12,9,18,.78); color: #e8e2f2; border: 1px solid rgba(255,255,255,.18); }
+.v3chips button:hover, .v3chips button.on { border-color: var(--ac); color: #fff; background: color-mix(in srgb, var(--ac) 40%, #0c0912); }
+.v3chips button.rs { opacity: .8; }
+/* ---- configurações prontas ---- */
+.itl { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin: 12px 0 6px; }
+.itl:first-child { margin-top: 0; }
+.scg { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; margin-top: 14px; }
+.sc { min-width: 0; background: var(--s1); border: 1px solid var(--bd); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.sct { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.sct b { font-size: 16px; overflow-wrap: anywhere; }
+.scs { font-size: 13.5px; color: var(--mut); overflow-wrap: anywhere; }
+.scp { font-size: 24px; font-weight: 700; color: var(--act); }
+.scd { margin: 0; font-size: 13.5px; color: var(--mut); }
+.scc { display: flex; gap: 6px; align-items: flex-start; font-size: 12.5px; color: var(--okt); }
+.scc.bad { color: var(--warnt); }
+.scc svg { width: 15px; height: 15px; flex: none; margin-top: 2px; }
+.sca { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+.scx table { width: 100%; font-size: 12.5px; }
+.scx td:last-child { text-align: right; white-space: nowrap; }
+@media (max-width: 560px) { .v3 { height: 56vh; } .cvb.v3b { padding: 14px; } }

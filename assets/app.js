@@ -601,6 +601,8 @@ const IC = {
   pdf: sv(24, 24, '<path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5M9 13h6M9 17h6"/>'),
   link: sv(24, 24, '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
   redo: sv(24, 24, '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>'),
+  grid: sv(24, 24, '<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>'),
+  cube: sv(24, 24, '<path d="M12 2.5 21 7.5v9l-9 5-9-5v-9z"/><path d="M3 7.5l9 5 9-5M12 12.5v9"/>'),
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l15 8-15 8z" fill="currentColor"/></svg>',
   chart: sv(24, 24, '<path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/>'),
   ok: sv(24, 24, '<path d="M5 12.5l4.5 4.5L19 7.5"/>', 2.6),
@@ -733,7 +735,7 @@ function abreTut() {
 }
 function head(full) {
   return `<header><div class="logow">${LOGO}</div><div class="brand"><b>${esc(BRAND.nome)} · PC Ideal</b><span>${esc(BRAND.slogan)}</span></div>
-  <button class="pill sei ${st.modo === "manual" ? "bm" : ""}" id="pciSei" type="button">${st.modo === "manual" ? AVATAR + "Deixa " + esc(BRAND.persona) + " montar" : IC.tool + "Eu sei montar"}</button>${temaBtn()}</header>` +
+  <button class="pill ${st.modo === "sug" ? "on" : ""}" id="pciSug" type="button">${IC.grid}Configurações prontas</button><button class="pill sei ${st.modo === "manual" ? "bm" : ""}" id="pciSei" type="button">${st.modo === "manual" ? AVATAR + "Deixa " + esc(BRAND.persona) + " montar" : IC.tool + "Eu sei montar"}</button>${temaBtn()}</header>` +
     (full ? `<h1>Monte seu <em>PC Ideal</em></h1><p class="lead">Responda 7 perguntas, só clicando. Eu monto o PC completo com as 8 peças, usando as ofertas do último mês que estão no catálogo desta página.</p>${tutCard()}` : "");
 }
 
@@ -788,6 +790,7 @@ const misto = () => `<div class="mx"><div class="mxt">Arraste a bolinha: quanto 
 
 function render() {
   if (st.modo === "manual") return montar();
+  if (st.modo === "sug") return sugestoes();
   if (step >= Q.length) return result();
   const q = Q[step];
   if (q.k === "mon") q.t = st.itens.mon ? "Qual monitor você quer comprar?" : "Qual monitor você tem aí em casa?", q.h = st.itens.mon ? "Ele entra no orçamento. Escolha o que quiser, ou deixe comigo." : "É para essa tela que eu monto a máquina. A resolução decide quanta placa de vídeo você precisa.";
@@ -819,12 +822,15 @@ app.addEventListener("click", (e) => {
   if ((a = c("[data-rcv]"))) { e.preventDefault(); return abreCurva(a.dataset.rcv); }
   if ((a = c("[data-tut]"))) { e.preventDefault(); if (a.dataset.tut === "fecha") { const el = document.getElementById("pciTut"); if (el) el.outerHTML = tutCard(); } else abreTut(); return; }
   if (c("#pciTema")) return toggleTema();
+  if ((a = c("[data-3d]"))) { e.preventDefault(); return abre3DDe(a.dataset["3d"]); }
+  if (c("#pciSug")) { if (st.modo === "sug") return refaz(); st.modo = "sug"; render(); return toTop(); }
   if (c("#pciSei")) {
     if (st.modo === "manual") return refaz();
     st.modo = "manual"; render(); return toTop();
   }
   if ((a = c("a[href='#']"))) { e.preventDefault(); return; }
   if (st.modo === "manual") return manualClick(e);
+  if (st.modo === "sug") return sugClick(e);
   if (step >= Q.length) return resultClick(e);
   if ((a = c("[data-ver]"))) { const o = le(salvos()[+a.dataset.ver].c); if (o) { st = Object.assign(DEF(), o); step = Q.length; render(); scrollTo({ top: 0 }); } return; }
   if ((a = c("[data-del]"))) { gravaSalvos(salvos().filter((_, i) => i !== +a.dataset.del)); return render(); }
@@ -1147,7 +1153,7 @@ function result() {
   <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
   <div class="sub">${sub ? `${R(b.geral - sub.de)} acima do seu orçamento de ${R(sub.de)} · veja o aviso abaixo` : sobra >= 0 ? `${R(sobra)} abaixo do seu orçamento de ${R(s.orc)}` : `${R(-sobra)} acima do seu orçamento de ${R(s.orc)} (explico no Raio-X)`}${s.pag !== "pix" ? " · margem para o parcelado" : ""}</div>
   <div class="mapa">${mapa}</div>
-  <div class="sv">${FRAMED ? "" : `<button class="btn" id="pciPdf" type="button">${IC.pdf}Salvar em PDF</button><button class="btn" id="pciLink" type="button">${IC.link}Copiar link do meu PC</button>`}<button class="btn" data-inicio="1" type="button">${IC.redo}Montar outro PC</button><span class="old">fica salvo neste navegador também</span></div>
+  <div class="sv">${FRAMED ? "" : `<button class="btn" id="pciPdf" type="button">${IC.pdf}Salvar em PDF</button><button class="btn" id="pciLink" type="button">${IC.link}Copiar link do meu PC</button>`}<button class="btn b3d" data-3d="res" type="button">${IC.cube}Ver em 3D</button><button class="btn" data-inicio="1" type="button">${IC.redo}Montar outro PC</button><span class="old">fica salvo neste navegador também</span></div>
   <div class="pdate">Montado em ${new Date().toLocaleDateString("pt-BR")} · ${esc(BRAND.nome)}</div></div>
   ${acima}${mapaHTML()}
   <div class="raio"><h3>1. O Raio-X</h3>${raio.map((p) => `<p>${p}</p>`).join("")}</div>
@@ -1167,6 +1173,7 @@ function result() {
   <button class="opt go novo" data-inicio="1" type="button"><b>${IC.redo}Voltar ao início e montar outro PC</b></button>
   <p class="foot">Catálogo de exemplo atualizado em ${dia(DATA.gen)} · Em produção, os links de compra podem ser de afiliado: avise o leitor.</p>
   <div class="barra"><div><small>${b.accTot ? "Setup completo" : "Seu PC"}</small><b>${R(b.geral)}</b></div>${FRAMED ? "" : `<button class="btn" id="pciPdf2" type="button">${IC.pdf}PDF</button>`}<button class="btn" data-inicio="1" type="button">${IC.redo}Novo</button></div>`;
+  ult3d = d3({ cpu: b.cI, gpu: b.apu ? null : b.gI, mobo: b.mobo.it, ram: b.rr.it, ssd: b.ss.it, psu: b.ps.it, co: b.co.box ? null : b.co.it, ca: b.ca.it });
   salva({ mapa: `${b.cpu} + ${b.apu ? "integrado" : b.gpu}`, total: Math.round(b.geral), orc: s.orc });
 }
 
@@ -1267,7 +1274,7 @@ function montar() {
   app.innerHTML = head(false) + `<h1>Eu sei <em>montar</em></h1><p class="lead">Escolha peça por peça. As opções que não cabem no resto do PC aparecem bloqueadas, com o motivo.</p>
   <div class="raio"><h3>Plataforma</h3><div class="its">${["AM4", "AM5"].map((p) => `<button class="it mmpl ${m.pl === p ? "on" : ""}" data-pl="${p}" type="button"><i>${m.pl === p ? "✓" : ""}</i>${p}<small>${p === "AM4" ? "DDR4, mais barato hoje" : "DDR5, plataforma nova"}</small></button>`).join("")}</div></div>
   ${secs}
-  ${m.pl ? `<div class="hero mmh"><div class="sub">Seu PC montado à mão</div><div class="tot">${R(av.tot)}</div><div class="sub">${av.falta.length ? "Faltam: " + av.falta.join(", ") : "Todas as 8 peças escolhidas"}</div></div>
+  ${m.pl ? `<div class="hero mmh"><div class="sub">Seu PC montado à mão</div><div class="tot">${R(av.tot)}</div><div class="sub">${av.falta.length ? "Faltam: " + av.falta.join(", ") : "Todas as 8 peças escolhidas"}</div><div class="sv"><button class="btn b3d" data-3d="mm" type="button">${IC.cube}Ver em 3D</button></div></div>
   <div class="raio"><h3>Conferência</h3>${verd}</div>
   ${tbl ? `<div class="raio"><h3>Resumo financeiro</h3><table>${tbl}<tr class="tt"><td>Total</td><td>${R2(av.tot)}</td></tr></table></div>` : ""}
   <button class="opt go novo" id="mmReset" type="button"><b>${IC.redo}Limpar escolhas</b></button>` : ""}
@@ -1286,6 +1293,137 @@ function manualClick(e) {
     const y = scrollY; montar(); scrollTo({ top: y }); return;
   }
   if (c("#mmReset")) { const m = mmGet(); m.f = {}; mmSave(); montar(); return; }
+}
+
+/* =====================================================================
+   VISUALIZAÇÃO 3D + CONFIGURAÇÕES PRONTAS
+   ===================================================================== */
+let ult3d = null;
+const nomeIgpu = (cpu) => (cpu && CPU[cpu.n] && CPU[cpu.n].apu ? "Vídeo integrado " + CPU[cpu.n].apu : "Vídeo integrado");
+/* Converte as peças escolhidas no descritor que o visualizador entende (aceita peças faltando) */
+function d3(it) {
+  const g = it.gpu && GPU[it.gpu.n] ? GPU[it.gpu.n] : null;
+  const co = it.co && it.co.a && it.co.a.tipo ? { tipo: it.co.a.tipo, rad: it.co.a.rad } : { tipo: "box" };
+  const ca = it.ca ? it.ca.a : { tam: "Mid Tower", tier: 3 };
+  const skip = ["cpu", "mobo", "ram", "ssd", "psu", "co", "ca"].filter((k) => !it[k]).map((k) => (k === "co" ? "cooler" : k === "ca" ? "case" : k));
+  return {
+    cpu: it.cpu ? { n: it.cpu.n } : null,
+    gpu: g ? { tdp: g.tdp || 150 } : null,
+    mobo: { size: it.mobo ? moboTam(it.mobo) : "mATX" },
+    ram: { ddr: it.ram ? it.ram.a.ddr : 5, cap: it.ram ? it.ram.a.cap : 16 },
+    ssd: it.ssd ? { cap: it.ssd.a.cap } : null,
+    psu: { w: it.psu ? it.psu.a.w : 650, mod: it.psu ? !!it.psu.a.mod : 0 },
+    cooler: co,
+    case: { mini: ca.tam === "Mini Tower", tier: ca.tier },
+    skip: skip.filter((k) => k !== "case"),
+    names: {
+      cpu: it.cpu && it.cpu.n, gpu: g ? it.gpu.n : it.cpu ? nomeIgpu(it.cpu) : "", mobo: it.mobo && it.mobo.n, ram: it.ram && it.ram.n, ssd: it.ssd && it.ssd.n,
+      psu: it.psu && it.psu.n, cooler: it.co ? it.co.n : "Cooler box", case: it.ca && it.ca.n,
+    },
+  };
+}
+let v3 = null;
+async function abre3D(d, titulo, sub) {
+  const old = document.getElementById("pciV3m");
+  if (old) old.remove();
+  if (v3) { try { v3.destroy(); } catch (_) {} v3 = null; }
+  const w = document.createElement("div");
+  w.id = "pciV3m"; w.className = "cvm"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true");
+  w.innerHTML = `<div class="cvb v3b"><button class="cvx" aria-label="Fechar" type="button">×</button><div class="cvh"><b>${esc(titulo)}</b><small>${esc(sub || "")}</small></div><div class="v3" id="pciV3"><div class="v3load">Carregando o modelo 3D…</div></div><p class="cvv">Arraste para girar, role para aproximar e clique numa peça (ou nos botões) para destacá-la.</p></div>`;
+  document.body.appendChild(w);
+  requestAnimationFrame(() => w.classList.add("on"));
+  const fecha = () => { w.classList.remove("on"); if (v3) { try { v3.destroy(); } catch (_) {} v3 = null; } setTimeout(() => w.remove(), 160); document.removeEventListener("keydown", kk); };
+  const kk = (e) => { if (e.key === "Escape") fecha(); };
+  document.addEventListener("keydown", kk);
+  w.addEventListener("click", (e) => { if (e.target === w || e.target.closest(".cvx")) fecha(); });
+  const el = w.querySelector("#pciV3");
+  try {
+    const m = await import("./viewer3d.js");
+    el.innerHTML = "";
+    v3 = m.mountViewer(el, d);
+  } catch (err) {
+    console.error(err);
+    el.innerHTML = `<div class="v3load">Não foi possível iniciar o 3D. ${location.protocol === "file:" ? "Abra o site por um servidor (ex.: python3 -m http.server) ou pelo GitHub Pages." : "O navegador precisa suportar WebGL."}</div>`;
+  }
+}
+function abre3DDe(qual) {
+  if (qual === "res" && ult3d) return abre3D(ult3d, "Seu PC em 3D", "Montagem recomendada, com as peças escolhidas");
+  if (qual === "mm") {
+    const av = mmAvalia(), m = mmGet();
+    const it = { cpu: av.items.cpu, gpu: m.f.gpu && m.f.gpu !== "__igpu" ? { n: m.f.gpu } : null, mobo: av.items.mobo, ram: av.items.ram, ssd: av.items.ssd, psu: av.items.psu, co: av.items.co && !av.items.co.box ? av.items.co : null, ca: av.items.ca };
+    if (!it.co) it.co = null;
+    const d = d3(it);
+    if (!av.items.co) d.skip.push("cooler");
+    return abre3D(d, "Seu PC em 3D", "Peças escolhidas à mão" + (av.falta.length ? " (faltam: " + av.falta.join(", ") + ")" : ""));
+  }
+  if (qual.startsWith("sug:")) { const s = SUG.find((x) => x.id === qual.slice(4)); if (s) return abre3D(d3(sugItens(s)), s.nome, sugResumo(s)); }
+}
+
+/* ---------- configurações prontas ---------- */
+const SUG = [
+  { id: "p1", nome: "Escritório e estudo", uso: "office", desc: "Vídeo integrado, silencioso e barato. Dá para colocar uma placa de vídeo depois.", p: { cpu: "Ryzen 5 8500G", gpu: null, mobo: "ASRock B650M-HDV/M.2", ram: "Crucial DDR5 2x8GB 5600MHz", ssd: "CUSU CV3500Q 500GB NVMe", psu: "MSI MAG A550BN 550W Bronze", co: "__box", ca: "G-Storm Raider" } },
+  { id: "p2", nome: "Entrada gamer AM4", uso: "gaming", desc: "O mais barato que já roda os jogos de hoje em Full HD.", p: { cpu: "Ryzen 5 5500", gpu: "RX 7600", mobo: "MSI PRO A520M-A", ram: "Kingston Fury Beast DDR4 2x8GB 3200MHz", ssd: "CUSU CV3500Q 500GB NVMe", psu: "Cooler Master MWE 650W Bronze", co: "Redragon AK400", ca: "Mancer CV450" } },
+  { id: "p3", nome: "Custo-benefício AM5", uso: "gaming", desc: "Plataforma nova com caminho de upgrade e placa de vídeo moderna.", p: { cpu: "Ryzen 5 7500F", gpu: "RTX 5060", mobo: "Gigabyte B650M WiFi", ram: "Crucial DDR5 2x8GB 5600MHz", ssd: "Kingston NV3 1TB NVMe", psu: "XPG Kyber 850W Gold", co: "Redragon AK400", ca: "Kalkan Asgard" } },
+  { id: "p4", nome: "Full HD de alta taxa", uso: "gaming", desc: "Memória DDR4 barata sobra dinheiro para uma placa de vídeo com 16GB.", p: { cpu: "Ryzen 7 5700X", gpu: "RX 9060 XT 16GB", mobo: "Gigabyte B550M DS3H", ram: "Kingston Fury Beast DDR4 2x16GB 3200MHz", ssd: "WD Black SN770 1TB NVMe Gen4", psu: "Cooler Master MWE Gold 750W", co: "DeepCool AK400", ca: "Mancer CV700L" } },
+  { id: "p5", nome: "Competitivo (CS2, Valorant)", uso: "fps", desc: "O melhor processador de jogo do AM4 para taxa de quadros alta.", p: { cpu: "Ryzen 7 5800X3D", gpu: "RTX 5060", mobo: "ASUS TUF Gaming B550M-Plus WiFi II", ram: "Kingston Fury Beast DDR4 2x16GB 3200MHz", ssd: "WD Black SN770 1TB NVMe Gen4", psu: "XPG Kyber 850W Gold", co: "DeepCool AK620", ca: "Montech Air 903 Max" } },
+  { id: "p6", nome: "QHD para jogos pesados", uso: "gaming", desc: "Placa de vídeo forte para campanhas e mundo aberto em 1440p.", p: { cpu: "Ryzen 5 9600X", gpu: "RX 9070 GRE", mobo: "Gigabyte B850M Aorus Elite WiFi", ram: "Kingston Fury Beast DDR5 2x16GB 6000MHz", ssd: "XPG Gammix S70 Lite 1TB Gen4", psu: "XPG Kyber 850W Gold", co: "DeepCool AK620", ca: "Lian Li Lancool 216" } },
+  { id: "p7", nome: "Streaming e jogo", uso: "creator", desc: "8 núcleos para jogar e transmitir ao mesmo tempo, com 16GB de VRAM.", p: { cpu: "Ryzen 7 7700", gpu: "RX 9060 XT 16GB", mobo: "Gigabyte B650M WiFi", ram: "Kingston Fury Beast DDR5 2x16GB 6000MHz", ssd: "WD Black SN770 1TB NVMe Gen4", psu: "Cooler Master MWE Gold 750W", co: "DeepCool AK620", ca: "Kalkan Asgard" } },
+  { id: "p8", nome: "QHD premium", uso: "gaming", desc: "Placa de vídeo topo de linha da AMD com water cooler de 360mm.", p: { cpu: "Ryzen 7 9700X", gpu: "RX 9070 XT", mobo: "Gigabyte B850M Aorus Elite WiFi", ram: "Kingston Fury Beast DDR5 2x16GB 6000MHz", ssd: "WD Black SN850X 2TB NVMe Gen4", psu: "Corsair RM850e 850W Gold", co: "MSI MAG CoreLiquid A12 360", ca: "Lian Li Lancool 216" } },
+  { id: "p9", nome: "Edição e render", uso: "creator", desc: "12 núcleos e 2TB de SSD para vídeo, 3D e programação pesada.", p: { cpu: "Ryzen 9 9900X", gpu: "RTX 5060 Ti 16GB", mobo: "Gigabyte B850M Aorus Elite WiFi", ram: "Corsair Vengeance DDR5 2x16GB 6000MHz", ssd: "Crucial P3 Plus 2TB NVMe Gen4", psu: "Corsair RM850e 850W Gold", co: "Arctic Liquid Freezer III 360", ca: "Montech Air 903 Max" } },
+  { id: "p10", nome: "4K sem limites", uso: "gaming", desc: "O topo: o processador de jogo mais forte com a placa de vídeo mais forte.", p: { cpu: "Ryzen 7 9800X3D", gpu: "RTX 5080", mobo: "ASUS TUF Gaming B850-Plus WiFi", ram: "Corsair Vengeance DDR5 2x16GB 6000MHz", ssd: "WD Black SN850X 2TB NVMe Gen4", psu: "MSI MAG A1000G 1000W Gold", co: "Arctic Liquid Freezer III 360", ca: "Lian Li O11 Dynamic EVO" } },
+];
+const SUG_USO = [["all", "Todos"], ["gaming", "Jogos"], ["fps", "Competitivo"], ["creator", "Criação"], ["office", "Escritório"]];
+const SUG_FX = [["all", "Qualquer valor"], ["a", "até R$ 5 mil"], ["b", "R$ 5–8 mil"], ["c", "R$ 8–12 mil"], ["d", "R$ 12 mil+"]];
+const SUG_TAG = { gaming: "Jogos", fps: "Competitivo", creator: "Criação", office: "Escritório" };
+let sugF = { uso: "all", fx: "all" };
+const fxDe = (t) => (t < 5000 ? "a" : t < 8000 ? "b" : t < 12000 ? "c" : "d");
+function sugItens(s) {
+  const f = (cat, n) => (n ? P[cat].find((x) => x.n === n) : null);
+  const p = s.p;
+  return { cpu: f("cpu", p.cpu), gpu: p.gpu ? f("gpu", p.gpu) : null, mobo: f("mobo", p.mobo), ram: f("ram", p.ram), ssd: f("ssd", p.ssd), psu: f("psu", p.psu), co: p.co === "__box" ? null : f("cooler", p.co), ca: f("case", p.ca) };
+}
+const sugTotal = (s) => { const i = sugItens(s); return ["cpu", "gpu", "mobo", "ram", "ssd", "psu", "co", "ca"].reduce((t, k) => t + (i[k] ? i[k].p : 0), 0); };
+const sugResumo = (s) => `${s.p.cpu} + ${s.p.gpu || nomeIgpu({ n: s.p.cpu })} · ${R(sugTotal(s))}`;
+/* confere compatibilidade de uma configuração pronta; devolve lista de problemas */
+function sugProblemas(s) {
+  const i = sugItens(s), er = [];
+  if (Object.entries(i).some(([k, v]) => !v && !(k === "gpu" || k === "co"))) return ["peça fora do catálogo"];
+  if (CPU[i.cpu.n].pl !== i.mobo.a.pl) er.push("processador e placa-mãe de plataformas diferentes");
+  if (i.ram.a.ddr !== i.mobo.a.ddr) er.push("memória incompatível com a placa-mãe");
+  if (!i.ca.a.mobo.includes(moboTam(i.mobo))) er.push("placa-mãe não cabe no gabinete");
+  if (i.co && i.co.a.tipo === "water" && i.ca.a.rad < i.co.a.rad) er.push("radiador não cabe");
+  if (i.co && i.co.a.tipo === "air" && i.ca.a.ar < i.co.a.h) er.push("cooler alto demais");
+  if (i.gpu) { const g = GPU[i.gpu.n]; if (i.psu.a.w < g.w) er.push("fonte fraca para a placa de vídeo"); if (i.ca.a.gpu < (g.i >= 175 ? 330 : g.i >= 135 ? 290 : 250)) er.push("placa de vídeo não cabe"); }
+  return er;
+}
+function sugestoes() {
+  const L = SUG.map((s) => ({ s, t: sugTotal(s) })).filter((x) => (sugF.uso === "all" || x.s.uso === sugF.uso) && (sugF.fx === "all" || fxDe(x.t) === sugF.fx)).sort((a, b) => a.t - b.t);
+  const chips = (arr, k) => `<div class="its">${arr.map((o) => `<button class="it ${sugF[k] === o[0] ? "on" : ""}" data-sf="${k}" data-v="${o[0]}" type="button"><i>${sugF[k] === o[0] ? "✓" : ""}</i>${o[1]}</button>`).join("")}</div>`;
+  const cards = L.map(({ s, t }) => {
+    const i = sugItens(s), pb = sugProblemas(s), g = s.p.gpu;
+    const rows = [["Processador", i.cpu], ["Placa de vídeo", g ? i.gpu : null], ["Placa-mãe", i.mobo], ["Memória", i.ram], ["SSD", i.ssd], ["Fonte", i.psu], ["Refrigeração", i.co], ["Gabinete", i.ca]];
+    return `<div class="sc" id="sc-${s.id}"><div class="sct"><b>${esc(s.nome)}</b><span class="sl mid">${SUG_TAG[s.uso]}</span></div>
+    <div class="scs">${esc(s.p.cpu)} + ${esc(g || nomeIgpu(i.cpu))}<br><span class="old">${i.ram.a.cap}GB DDR${i.ram.a.ddr} · SSD ${i.ssd.a.cap >= 1000 ? i.ssd.a.cap / 1000 + "TB" : i.ssd.a.cap + "GB"} · ${esc(i.ca.n)}</span></div>
+    <div class="scp">${R(t)}</div><p class="scd">${esc(s.desc)}</p>
+    <div class="scc ${pb.length ? "bad" : ""}">${pb.length ? IC.warn + pb.join("; ") : IC.ok + "Compatibilidade conferida"}</div>
+    <div class="sca"><button class="btn b3d" data-3d="sug:${s.id}" type="button">${IC.cube}Ver em 3D</button><button class="btn" data-sp="${s.id}" type="button">Ver peças ▾</button><button class="btn" data-sb="${s.id}" type="button">Usar como base</button></div>
+    <div class="scx" hidden><table>${rows.map(([n, it]) => `<tr><td>${n} <span class="old">·</span> ${it ? `<a class="tl" href="#" data-rcv="${esc(it.rid)}">${esc(it.n)} ↗</a>` : '<span class="old">' + (n === "Refrigeração" ? "Cooler box" : "vídeo integrado") + "</span>"}</td><td>${R2(it ? it.p : 0)}</td></tr>`).join("")}<tr class="tt"><td>Total</td><td>${R2(t)}</td></tr></table></div></div>`;
+  }).join("");
+  app.innerHTML = head(false) + `<h1>Configurações <em>prontas</em></h1><p class="lead">Dez PCs já montados e conferidos, de escritório ao 4K. Veja cada um em 3D ou use como ponto de partida no “Eu sei montar”. Preços do catálogo de exemplo.</p>
+  <div class="raio sugf"><div class="itl">Uso</div>${chips(SUG_USO, "uso")}<div class="itl">Faixa de preço</div>${chips(SUG_FX, "fx")}</div>
+  <div class="scg">${cards || '<div class="raio"><p>Nenhuma configuração nessa combinação de filtros.</p></div>'}</div>
+  <p class="foot">Catálogo de exemplo atualizado em ${dia(DATA.gen)}.</p>`;
+}
+function sugClick(e) {
+  const t = e.target, c = (s) => t.closest(s);
+  let a;
+  if ((a = c("[data-sf]"))) { sugF[a.dataset.sf] = a.dataset.v; const y = scrollY; sugestoes(); scrollTo({ top: y }); return; }
+  if ((a = c("[data-sp]"))) { const x = document.querySelector("#sc-" + a.dataset.sp + " .scx"); x.hidden = !x.hidden; a.textContent = x.hidden ? "Ver peças ▾" : "Esconder peças ▴"; return; }
+  if ((a = c("[data-sb]"))) {
+    const s = SUG.find((x) => x.id === a.dataset.sb);
+    MM = { pl: CPU[s.p.cpu].pl, f: { cpu: s.p.cpu, mobo: s.p.mobo, ram: s.p.ram, ssd: s.p.ssd, gpu: s.p.gpu || "__igpu", psu: s.p.psu, co: s.p.co, ca: s.p.ca } };
+    mmSave(); st.modo = "manual"; montar(); toTop();
+  }
 }
 
 /* =====================================================================

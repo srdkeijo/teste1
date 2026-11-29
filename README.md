@@ -18,3 +18,10 @@ Os preços são **de exemplo**; troque pela sua fonte de preços mantendo a form
 
 ## Rodar local
 `python3 -m http.server 8000` e abra http://localhost:8000
+
+## Configurações prontas e visualização 3D
+
+- **Configurações prontas**: botão no topo do app com 10 PCs montados (escritório → 4K), filtros por uso e faixa de preço, conferência automática de compatibilidade, lista de peças com preços do catálogo e botão "Usar como base" (leva a configuração para o modo "Eu sei montar").
+- **Visualização 3D**: cena procedural em [three.js](https://threejs.org) r157 (MIT, em `assets/vendor/`), sem modelos externos. Gira com o mouse, aproxima com a rolagem e destaca cada peça (clique ou botões). Disponível no resultado da recomendação, no modo manual e nas configurações prontas.
+- Usa módulos ES (`importmap`): **não funciona abrindo o arquivo direto (`file://`)**. Use o GitHub Pages ou `python3 -m http.server`.
+- Ideia original: [srdkeijo/pc-builder](https://github.com/srdkeijo/pc-builder) (MIT); aqui adaptada para o catálogo AMD em reais.
