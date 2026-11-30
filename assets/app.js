@@ -789,6 +789,7 @@ function mistoInfo() {
 const misto = () => `<div class="mx"><div class="mxt">Arraste a bolinha: quanto vai no cartão?</div><input type="range" id="pciParc" min="5" max="95" step="5" value="${st.parc}" aria-label="Porcentagem parcelada">${mistoInfo()}<button class="opt go" id="pciGo" type="button"><b>Continuar →</b></button></div>`;
 
 function render() {
+  if (v3in) { try { v3in.destroy(); } catch (_) {} v3in = null; }
   if (st.modo === "manual") return montar();
   if (st.modo === "sug") return sugestoes();
   if (step >= Q.length) return result();
@@ -1156,6 +1157,7 @@ function result() {
   <div class="sv">${FRAMED ? "" : `<button class="btn" id="pciPdf" type="button">${IC.pdf}Salvar em PDF</button><button class="btn" id="pciLink" type="button">${IC.link}Copiar link do meu PC</button>`}<button class="btn b3d" data-3d="res" type="button">${IC.cube}Ver em 3D</button><button class="btn" data-inicio="1" type="button">${IC.redo}Montar outro PC</button><span class="old">fica salvo neste navegador também</span></div>
   <div class="pdate">Montado em ${new Date().toLocaleDateString("pt-BR")} · ${esc(BRAND.nome)}</div></div>
   ${acima}${mapaHTML()}
+  <div class="raio r3d"><h3>Seu PC em 3D</h3><div class="v3 v3in" id="pciV3in"><div class="v3load">Carregando o modelo 3D…</div></div><p class="foot">Arraste para girar, role para aproximar e clique numa peça para destacá-la. <button class="lnk" data-3d="res" type="button">Abrir em tela maior</button></p></div>
   <div class="raio"><h3>1. O Raio-X</h3>${raio.map((p) => `<p>${p}</p>`).join("")}</div>
   <div class="sec">2. A Máquina</div><div class="parts">${parts.join("")}</div>
   ${futCard ? `<div class="sec">Upgrade planejado: placa de vídeo</div><div class="parts fut">${futCard}</div>` : ""}
@@ -1174,6 +1176,7 @@ function result() {
   <p class="foot">Catálogo de exemplo atualizado em ${dia(DATA.gen)} · Em produção, os links de compra podem ser de afiliado: avise o leitor.</p>
   <div class="barra"><div><small>${b.accTot ? "Setup completo" : "Seu PC"}</small><b>${R(b.geral)}</b></div>${FRAMED ? "" : `<button class="btn" id="pciPdf2" type="button">${IC.pdf}PDF</button>`}<button class="btn" data-inicio="1" type="button">${IC.redo}Novo</button></div>`;
   ult3d = d3({ cpu: b.cI, gpu: b.apu ? null : b.gI, mobo: b.mobo.it, ram: b.rr.it, ssd: b.ss.it, psu: b.ps.it, co: b.co.box ? null : b.co.it, ca: b.ca.it });
+  monta3DInline();
   salva({ mapa: `${b.cpu} + ${b.apu ? "integrado" : b.gpu}`, total: Math.round(b.geral), orc: s.orc });
 }
 
@@ -1322,7 +1325,21 @@ function d3(it) {
     },
   };
 }
-let v3 = null;
+let v3 = null, v3in = null;
+/* visualizador embutido na tela de resultado (modo padrão) */
+async function monta3DInline() {
+  const el = document.getElementById("pciV3in");
+  if (!el || !ult3d) return;
+  try {
+    const m = await import("./viewer3d.js");
+    if (!document.body.contains(el)) return;
+    el.innerHTML = "";
+    v3in = m.mountViewer(el, ult3d);
+  } catch (err) {
+    console.error(err);
+    el.innerHTML = `<div class="v3load">Não foi possível iniciar o 3D. ${location.protocol === "file:" ? "Abra o site por um servidor (ex.: python3 -m http.server) ou pelo GitHub Pages." : "O navegador precisa suportar WebGL."}</div>`;
+  }
+}
 async function abre3D(d, titulo, sub) {
   const old = document.getElementById("pciV3m");
   if (old) old.remove();

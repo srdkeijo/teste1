@@ -341,3 +341,6 @@ tr.tt td:first-child { font-family: inherit; }
 .scx table { width: 100%; font-size: 12.5px; }
 .scx td:last-child { text-align: right; white-space: nowrap; }
 @media (max-width: 560px) { .v3 { height: 56vh; } .cvb.v3b { padding: 14px; } }
+.v3in { height: min(54vh, 480px); }
+.raio.r3d .foot .lnk { all: unset; cursor: pointer; color: var(--act); text-decoration: underline; }
+@media print { .r3d { display: none !important; } }
